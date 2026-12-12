@@ -1,0 +1,45 @@
+# Machine : dmz-nginx (SSH depuis WSL, rebond par rt-ssir) - Étape 1
+# Clonage de debian-base : nouvelle identité, adresse fixe 192.168.51.10, clé SSH du poste d'administration
+# (même procédure pour web-wp 192.168.51.20 et nas-nc 192.168.51.30)
+
+ssir@debian-base:~$ NOM=dmz-nginx; IP=192.168.51.10
+...
+sudo: impossible de résoudre l'hôte dmz-nginx: Nom ou service inconnu      <- transitoire (nom changé avant /etc/hosts)
+Creating SSH2 RSA key; this may take some time ...
+3072 SHA256:O4xBMGSER466rtEsXg2IOnS7M4UyTTREjzd73DGFTvQ root@dmz-nginx (RSA)
+Creating SSH2 ECDSA key; this may take some time ...
+256 SHA256:q61ajR0XnSrne/sDCRXmd5sWJSujkf2Bm0w8Rc++5OE root@dmz-nginx (ECDSA)
+Creating SSH2 ED25519 key; this may take some time ...
+256 SHA256:HzLNpfSWPMI3uVtMeXv9xr/XEQBMwu9BDIDpNSH2fN0 root@dmz-nginx (ED25519)
+ssh.socket is a disabled or a static unit not running, not starting it.
+Initializing machine ID from random generator.
+nameserver 192.168.51.1
+source /etc/network/interfaces.d/*
+auto lo
+iface lo inet loopback
+# Adresse fixe du serveur (dmz-nginx)
+allow-hotplug enp0s3
+iface enp0s3 inet static
+    address 192.168.51.10/24
+    gateway 192.168.51.1
+Connection to 192.168.51.114 closed by remote host.
+
+yousfi@LAPTOP-IQGT8RPT:~$ ssh-copy-id -o ProxyJump=ssir@192.168.1.27 ssir@192.168.51.10
+/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/yousfi/.ssh/id_rsa.pub"
+The authenticity of host '192.168.51.10 (<no hostip for proxy command>)' can't be established.
+ED25519 key fingerprint is SHA256:HzLNpfSWPMI3uVtMeXv9xr/XEQBMwu9BDIDpNSH2fN0.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+ssir@192.168.51.10's password:
+Number of key(s) added: 1
+
+ssir@dmz-nginx:~$ hostname
+dmz-nginx
+ssir@dmz-nginx:~$ ip -br -c=never a
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+enp0s3           UP             192.168.51.10/24 fe80::a00:27ff:fe34:4a68/64
+ssir@dmz-nginx:~$ ping -c 2 192.168.51.1
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+ssir@dmz-nginx:~$ ping -c 2 deb.debian.org
+ping: deb.debian.org: Échec temporaire dans la résolution du nom      <- voir journal 02
+
+# Résultats identiques pour web-wp (192.168.51.20, provisoire .100) et nas-nc (192.168.51.30, provisoire .126).

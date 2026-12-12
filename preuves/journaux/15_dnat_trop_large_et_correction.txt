@@ -1,0 +1,16 @@
+# Machines : PC Windows (salle) puis rt-ssir - Étape 7.3 (problème)
+# Après durcissement, 192.168.51.20:80 restait joignable : le DNAT capturait tout le port 80.
+
+PS C:\WINDOWS\system32> Test-NetConnection 192.168.51.30 -Port 22
+TcpTestSucceeded       : False      <- SSH direct bloqué par le filtrage
+PS C:\WINDOWS\system32> Test-NetConnection 192.168.51.20 -Port 80
+TcpTestSucceeded : True             <- redirigé vers le proxy par le DNAT, puis autorisé (règle 3)
+
+# Correction : DNAT limité au trafic adressé au routeur lui-même (-m addrtype --dst-type LOCAL)
+ssir@rt-ssir:~$ sudo sed -i 's|... -j DNAT|... -m addrtype --dst-type LOCAL -j DNAT|' /usr/local/sbin/nat-ssir.sh
+ssir@rt-ssir:~$ sudo iptables -t nat -D PREROUTING -i enp0s3 -p tcp --dport 80 -j DNAT --to-destination 192.168.51.10:80
+ssir@rt-ssir:~$ sudo systemctl restart nat-ssir
+ssir@rt-ssir:~$ sudo iptables -t nat -L PREROUTING -n -v --line-numbers
+Chain PREROUTING (policy ACCEPT ...)
+num   pkts bytes target     prot opt in     out     source               destination
+1        0     0 DNAT       tcp  --  enp0s3 *       0.0.0.0/0            0.0.0.0/0            tcp dpt:80 ADDRTYPE match dst-type LOCAL to:192.168.51.10:80

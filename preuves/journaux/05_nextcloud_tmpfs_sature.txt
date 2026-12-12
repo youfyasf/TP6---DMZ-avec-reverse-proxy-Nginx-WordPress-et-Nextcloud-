@@ -1,0 +1,24 @@
+# Machine : nas-nc (192.168.51.30) - Étape 4 (problème)
+# Décompression de Nextcloud dans /tmp : échec, /tmp est un tmpfs en RAM (Debian 13), limité à ~1 Go
+
+ssir@nas-nc:/tmp$ tar xjf latest.tar.bz2
+tar: nextcloud/apps/twofactor_backupcodes/l10n/cs.js : write impossible: Aucun espace disponible sur le périphérique
+tar: nextcloud/apps/twofactor_backupcodes/l10n/ca.json : write impossible: Aucun espace disponible sur le périphérique
+... (environ 4 600 lignes identiques)
+tar: nextcloud/.htaccess : write impossible: Aucun espace disponible sur le périphérique
+tar: Arrêt avec code d'échec à cause des erreurs précédentes
+
+ssir@nas-nc:/tmp$ df -h
+Sys. de fichiers Taille Utilisé Dispo Uti% Monté sur
+/dev/sda1          9,2G    2,5G  6,3G  29% /
+tmpfs              987M    239M  749M  25% /tmp
+
+# Correction : téléchargement dans /var/tmp (disque) et décompression directe dans /var/www/html
+ssir@nas-nc:/var/tmp$ sha256sum -c latest.tar.bz2.sha256
+latest.tar.bz2: Réussi
+sha256sum: latest.metadata: Aucun fichier ou dossier de ce nom     <- entrée non utilisée du fichier de contrôle, sans effet
+ssir@nas-nc:/var/tmp$ sudo tar xjf latest.tar.bz2 -C /var/www/html/
+ssir@nas-nc:/var/tmp$ du -sh /var/www/html/nextcloud
+849M    /var/www/html/nextcloud
+ssir@nas-nc:/var/tmp$ df -h /
+/dev/sda1          9,2G    2,6G  6,2G  30% /

@@ -1,0 +1,20 @@
+# Machine : rt-ssir - Étape 7.2
+# Application de la politique FORWARD = DROP (nouveau nat-ssir.sh, voir configs/rt-ssir/)
+
+ssir@rt-ssir:~$ systemctl is-active nat-ssir dnsmasq
+active
+active
+ssir@rt-ssir:~$ sudo iptables -L FORWARD -n | head -n 1
+Chain FORWARD (policy ACCEPT)                                    <- avant
+ssir@rt-ssir:~$ sudo tee /usr/local/sbin/nat-ssir.sh ...         (script durci)
+ssir@rt-ssir:~$ sudo iptables -F FORWARD
+ssir@rt-ssir:~$ sudo systemctl restart nat-ssir
+ssir@rt-ssir:~$ systemctl is-active nat-ssir
+active
+ssir@rt-ssir:~$ sudo iptables -L FORWARD -n -v --line-numbers
+Chain FORWARD (policy DROP 0 packets, 0 bytes)                   <- après
+num   pkts bytes target     prot opt in     out     source               destination
+1        0     0 ACCEPT     all  --  br0    enp0s3  0.0.0.0/0            0.0.0.0/0            ctstate NEW,RELATED,ESTABLISHED
+2        0     0 ACCEPT     all  --  enp0s3 br0     0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+3        0     0 ACCEPT     tcp  --  enp0s3 br0     0.0.0.0/0            192.168.51.10        tcp dpt:80 ctstate NEW
+4        0     0 LOG        all  --  *      *       0.0.0.0/0            0.0.0.0/0            limit: avg 5/min burst 5 LOG flags 0 level 4 prefix "FWD-DROP: "

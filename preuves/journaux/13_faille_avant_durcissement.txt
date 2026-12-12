@@ -1,0 +1,27 @@
+# Machine : PC Windows (salle), PowerShell administrateur - Étape 7.1
+# Démonstration de la faille : un poste de la salle ajoute une route vers le LAN via le routeur.
+# Politique FORWARD = ACCEPT : le routeur laisse passer.
+
+PS C:\WINDOWS\system32> route add 192.168.51.0 mask 255.255.255.0 192.168.1.27
+ OK!
+PS C:\WINDOWS\system32> Test-NetConnection 192.168.51.20 -Port 80
+ComputerName     : 192.168.51.20
+RemotePort       : 80
+InterfaceAlias   : Ethernet 2
+SourceAddress    : 192.168.1.25
+TcpTestSucceeded : True        <- voir remarque : capturé par le DNAT trop large
+
+PS C:\WINDOWS\system32> Test-NetConnection 192.168.51.30 -Port 22
+ComputerName     : 192.168.51.30
+RemotePort       : 22
+InterfaceAlias   : Ethernet 2
+SourceAddress    : 192.168.1.25
+TcpTestSucceeded : True        <- FAILLE : SSH du serveur Nextcloud accessible depuis la salle
+
+PS C:\WINDOWS\system32> curl.exe -s http://192.168.51.20/ssir.html
+<h1>Serveur interne SSIR G1 (192.168.51.20)</h1>
+...
+
+# Remarque : le test 192.168.51.20:80 passait en réalité par le reverse proxy, car le premier DNAT
+# redirigeait tout le port 80 traversant enp0s3, quelle que soit la destination (journal 15).
+# La faille réelle est démontrée par le SSH direct vers 192.168.51.30.

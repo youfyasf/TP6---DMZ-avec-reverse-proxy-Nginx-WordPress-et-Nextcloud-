@@ -1,0 +1,12 @@
+# Machines : dmz-nginx puis rt-ssir - Étape 2
+# Nginx installé sur la DMZ et joignable depuis le routeur
+
+ssir@dmz-nginx:~$ sudo apt install -y nginx curl
+ssir@dmz-nginx:~$ systemctl is-active nginx
+active
+ssir@dmz-nginx:~$ curl -s http://127.0.0.1 | grep -i title
+<title>Welcome to nginx!</title>
+
+ssir@rt-ssir:~$ sudo apt install -y curl           <- curl absent du routeur depuis le TP5
+ssir@rt-ssir:~$ curl -s http://192.168.51.10 | grep -i title
+<title>Welcome to nginx!</title>

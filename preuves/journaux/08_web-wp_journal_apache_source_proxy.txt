@@ -1,0 +1,11 @@
+# Machine : web-wp - Étape 5
+# Journal Apache : le serveur interne ne voit que le reverse proxy
+
+ssir@web-wp:~$ sudo tail -n 3 /var/log/apache2/access.log
+192.168.51.1 - - [12/Dec/2026:13:22:54 +0100] "GET / HTTP/1.1" 200 83312 "-" "curl/8.14.1"
+192.168.51.10 - - [12/Dec/2026:14:35:00 +0100] "GET /ssir.html HTTP/1.0" 200 448 "-" "curl/8.14.1"
+192.168.51.10 - - [12/Dec/2026:14:35:00 +0100] "GET / HTTP/1.0" 200 83250 "-" "curl/8.14.1"
+
+# Ligne 1 : test direct depuis le routeur (192.168.51.1), étape 3.
+# Lignes 2-3 : requêtes passées par le reverse proxy (source 192.168.51.10) ; HTTP/1.0 = protocole
+#              par défaut de Nginx vers le serveur interne.

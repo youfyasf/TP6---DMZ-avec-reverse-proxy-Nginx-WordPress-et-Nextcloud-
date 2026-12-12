@@ -1,0 +1,11 @@
+# /etc/network/interfaces (nas-nc) - adresse fixe du serveur
+source /etc/network/interfaces.d/*
+
+auto lo
+iface lo inet loopback
+
+# Adresse fixe du serveur (nas-nc)
+allow-hotplug enp0s3
+iface enp0s3 inet static
+    address 192.168.51.30/24
+    gateway 192.168.51.1

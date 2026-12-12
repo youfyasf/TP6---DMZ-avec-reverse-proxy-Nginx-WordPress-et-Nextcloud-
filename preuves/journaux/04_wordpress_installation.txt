@@ -1,0 +1,33 @@
+# Machine : web-wp (192.168.51.20) - Étape 3
+# Installation d'Apache, PHP, MariaDB et WordPress (WP-CLI). Mots de passe masqués.
+
+ssir@web-wp:~$ systemctl is-active apache2 mariadb
+active
+active
+ssir@web-wp:~$ sudo mariadb -e "SHOW DATABASES;"
++--------------------+
+| Database           |
++--------------------+
+| information_schema |
+| mysql              |
+| performance_schema |
+| sys                |
+| wordpress          |
++--------------------+
+ssir@web-wp:/var/www/html$ sudo -u www-data env WP_CLI_CACHE_DIR=/tmp/wpcache wp core download --locale=fr_FR
+Downloading WordPress 7.2 (fr_FR)...
+md5 hash verified: 3c72c2adc270ed42b2452eda37ddd64a
+Success: WordPress downloaded.
+ssir@web-wp:/var/www/html$ sudo -u www-data wp config create --dbname=wordpress --dbuser=wpuser --dbpass="********" --locale=fr_FR
+Success: Generated 'wp-config.php' file.
+ssir@web-wp:/var/www/html$ sudo -u www-data wp core install --url=http://192.168.1.27 --title="WordPress SSIR G1" \
+  --admin_user=admin-ssir --admin_email=admin@ssir.lan --prompt=admin_password
+2/4 [--admin_password|admin_pass=<password>]: ********
+sh: 1: /usr/sbin/sendmail: not found          <- pas de serveur de messagerie : courriel de bienvenue non envoyé, sans effet
+Success: WordPress installed successfully.
+
+# Test depuis le routeur (accès direct, avant publication)
+ssir@rt-ssir:~$ curl -s http://192.168.51.20/ssir.html | grep h1
+<h1>Serveur interne SSIR G1 (192.168.51.20)</h1>
+ssir@rt-ssir:~$ curl -s -H "Host: 192.168.1.27" http://192.168.51.20/ | grep -i "<title>"
+<title>WordPress SSIR G1</title>

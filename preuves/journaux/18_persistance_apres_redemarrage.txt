@@ -1,0 +1,17 @@
+# Machine : rt-ssir - Étape 8.1
+# Après redémarrage du routeur : le durcissement et la publication sont réappliqués automatiquement
+
+ssir@rt-ssir:~$ systemctl is-active nat-ssir dnsmasq
+active
+active
+ssir@rt-ssir:~$ sudo iptables -L FORWARD -n --line-numbers
+Chain FORWARD (policy DROP)
+num  target     prot opt source               destination
+1    ACCEPT     all  --  0.0.0.0/0            0.0.0.0/0            ctstate NEW,RELATED,ESTABLISHED
+2    ACCEPT     all  --  0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+3    ACCEPT     tcp  --  0.0.0.0/0            192.168.51.10        tcp dpt:80 ctstate NEW
+4    LOG        all  --  0.0.0.0/0            0.0.0.0/0            limit: avg 5/min burst 5 LOG flags 0 level 4 prefix "FWD-DROP: "
+ssir@rt-ssir:~$ sudo iptables -t nat -L PREROUTING -n
+Chain PREROUTING (policy ACCEPT)
+target     prot opt source               destination
+DNAT       tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:80 ADDRTYPE match dst-type LOCAL to:192.168.51.10:80

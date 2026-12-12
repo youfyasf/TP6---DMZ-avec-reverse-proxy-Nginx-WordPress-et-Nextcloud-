@@ -1,0 +1,9 @@
+# Machine : dmz-nginx - Étape 6
+# Journal du reverse proxy : il voit le vrai client de la salle (192.168.1.25), grâce au DNAT
+
+ssir@dmz-nginx:~$ sudo tail -n 5 /var/log/nginx/ssir_proxy_access.log
+192.168.1.25 - - [12/Dec/2026:15:11:16 +0100] "GET /nextcloud/ocs/v2.php/apps/notifications/api/v2/notifications HTTP/1.1" 304 0 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... Edg/159.0.0.0"
+192.168.1.25 - - [12/Dec/2026:15:11:21 +0100] "POST /wp-admin/admin-ajax.php HTTP/1.1" 200 47 "http://192.168.1.27/wp-admin/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... Edg/159.0.0.0"
+192.168.1.25 - - [12/Dec/2026:15:12:16 +0100] "GET /nextcloud/ocs/v2.php/apps/notifications/api/v2/notifications HTTP/1.1" 304 0 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... Edg/159.0.0.0"
+192.168.1.25 - - [12/Dec/2026:15:13:16 +0100] "GET /nextcloud/ocs/v2.php/apps/notifications/api/v2/notifications HTTP/1.1" 304 0 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... Edg/159.0.0.0"
+192.168.1.25 - - [12/Dec/2026:15:13:22 +0100] "POST /wp-admin/admin-ajax.php HTTP/1.1" 200 47 "http://192.168.1.27/wp-admin/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... Edg/159.0.0.0"

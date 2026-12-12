@@ -1,0 +1,18 @@
+# Machine : dmz-nginx - Étape 5
+# Activation du site reverse proxy et tests des trois chemins publiés
+
+ssir@dmz-nginx:~$ sudo rm -f /etc/nginx/sites-enabled/default
+ssir@dmz-nginx:~$ sudo ln -s /etc/nginx/sites-available/ssir_proxy.conf /etc/nginx/sites-enabled/
+ssir@dmz-nginx:~$ sudo nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+ssir@dmz-nginx:~$ sudo systemctl reload nginx
+
+ssir@dmz-nginx:~$ curl -s http://192.168.51.10/ping
+OK - Reverse proxy SSIR G1
+ssir@dmz-nginx:~$ curl -s -H "Host: 192.168.1.27" http://192.168.51.10/ssir.html | grep h1
+<h1>Serveur interne SSIR G1 (192.168.51.20)</h1>
+ssir@dmz-nginx:~$ curl -s -H "Host: 192.168.1.27" http://192.168.51.10/ | grep -i "<title>"
+<title>WordPress SSIR G1</title>
+ssir@dmz-nginx:~$ curl -s -H "Host: 192.168.1.27" http://192.168.51.10/nextcloud/status.php
+{"installed":true,"maintenance":false,"needsDbUpgrade":false,"version":"35.0.4.3","versionstring":"35.0.4","edition":"","productname":"Nextcloud","extendedSupport":false}

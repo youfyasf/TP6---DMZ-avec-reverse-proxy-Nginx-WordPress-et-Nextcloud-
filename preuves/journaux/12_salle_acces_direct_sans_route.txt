@@ -1,0 +1,13 @@
+# Machine : PC Windows (salle), PowerShell - Étape 6
+# Accès direct au serveur interne, sans route : échec dû au ROUTAGE (le PC ne connaît pas 192.168.51.0/24)
+
+PS C:\Users\yousfi> Test-NetConnection 192.168.51.20 -Port 80
+AVERTISSEMENT : TCP connect to (192.168.51.20 : 80) failed
+AVERTISSEMENT : Ping to 192.168.51.20 failed with status: TimedOut
+ComputerName           : 192.168.51.20
+RemoteAddress          : 192.168.51.20
+RemotePort             : 80
+InterfaceAlias         : Ethernet 2
+SourceAddress          : 192.168.1.25
+PingSucceeded          : False
+TcpTestSucceeded       : False

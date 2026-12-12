@@ -1,0 +1,15 @@
+# Machine : PC Windows (poste « salle », 192.168.1.25), PowerShell - Étape 6
+# Accès aux services publiés via l'adresse du routeur : PC salle -> routeur (DNAT) -> proxy -> serveur
+
+PS C:\Users\yousfi> curl.exe -s http://192.168.1.27/ping
+OK - Reverse proxy SSIR G1
+PS C:\Users\yousfi> curl.exe -s http://192.168.1.27/ssir.html
+<html>
+<head><title>Serveur Web SSIR G1</title></head>
+<body>
+<h1>Serveur interne SSIR G1 (192.168.51.20)</h1>
+<p>Vous voyez cette page via le reverse proxy.</p>
+</body>
+</html>
+PS C:\Users\yousfi> curl.exe -s http://192.168.1.27/nextcloud/status.php
+{"installed":true,"maintenance":false,"needsDbUpgrade":false,"version":"35.0.4.3","versionstring":"35.0.4","edition":"","productname":"Nextcloud","extendedSupport":false}

@@ -1,0 +1,25 @@
+# Machine : rt-ssir - Étape 7.3
+# Refus journalisés (préfixe FWD-DROP) et compteurs des règles
+
+ssir@rt-ssir:~$ sudo journalctl -k --no-pager | grep FWD-DROP | tail -n 5
+déc. 12 18:13:15 rt-ssir kernel: FWD-DROP: IN=enp0s3 OUT=br0 ... SRC=192.168.1.25 DST=192.168.51.20 LEN=60 ... PROTO=ICMP TYPE=8 CODE=0 ID=1 SEQ=194
+déc. 12 18:13:20 rt-ssir kernel: FWD-DROP: IN=enp0s3 OUT=br0 ... SRC=192.168.1.25 DST=192.168.51.20 LEN=78 ... PROTO=UDP SPT=137 DPT=137 LEN=58
+déc. 12 18:13:31 rt-ssir kernel: FWD-DROP: IN=enp0s3 OUT=br0 ... SRC=192.168.1.25 DST=192.168.51.30 LEN=52 ... DF PROTO=TCP SPT=60921 DPT=22 WINDOW=65535 RES=0x00 SYN URGP=0
+déc. 12 18:13:46 rt-ssir kernel: FWD-DROP: IN=enp0s3 OUT=br0 ... SRC=192.168.1.25 DST=192.168.51.30 LEN=52 ... DF PROTO=TCP SPT=60921 DPT=22 WINDOW=65535 RES=0x00 SYN URGP=0
+déc. 12 18:13:57 rt-ssir kernel: FWD-DROP: IN=enp0s3 OUT=br0 ... SRC=192.168.1.25 DST=192.168.51.30 LEN=78 ... PROTO=UDP SPT=137 DPT=137 LEN=58
+
+ssir@rt-ssir:~$ sudo iptables -L FORWARD -n -v --line-numbers
+Chain FORWARD (policy DROP 24 packets, 1576 bytes)
+num   pkts bytes target     prot opt in     out     source               destination
+1      483 1943K ACCEPT     all  --  br0    enp0s3  0.0.0.0/0            0.0.0.0/0            ctstate NEW,RELATED,ESTABLISHED
+2      917  181K ACCEPT     all  --  enp0s3 br0     0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+3       10   520 ACCEPT     tcp  --  enp0s3 br0     0.0.0.0/0            192.168.51.10        tcp dpt:80 ctstate NEW
+4       18  1056 LOG        all  --  *      *       0.0.0.0/0            0.0.0.0/0            limit: avg 5/min burst 5 LOG flags 0 level 4 prefix "FWD-DROP: "
+
+ssir@rt-ssir:~$ sudo iptables -t nat -L PREROUTING -n -v --line-numbers
+Chain PREROUTING (policy ACCEPT 131 packets, 10158 bytes)
+num   pkts bytes target     prot opt in     out     source               destination
+1        6   312 DNAT       tcp  --  enp0s3 *       0.0.0.0/0            0.0.0.0/0            tcp dpt:80 ADDRTYPE match dst-type LOCAL to:192.168.51.10:80
+
+# Lecture : 24 paquets refusés par la politique DROP (ICMP, SSH, NetBIOS de Windows),
+# 10 nouvelles connexions autorisées vers le proxy, le LAN continue de sortir (règle 1).

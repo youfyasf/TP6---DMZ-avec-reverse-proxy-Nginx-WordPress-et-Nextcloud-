@@ -1,0 +1,21 @@
+# Machine : PC Windows (salle), PowerShell administrateur, route vers 192.168.51.0/24 toujours présente - Étape 7.3
+# Accès interdits bloqués, accès autorisé via le reverse proxy maintenu
+
+PS C:\WINDOWS\system32> Test-NetConnection 192.168.51.20 -Port 80
+AVERTISSEMENT : TCP connect to (192.168.51.20 : 80) failed
+SourceAddress          : 192.168.1.25
+TcpTestSucceeded       : False      <- accès direct WordPress interdit
+
+PS C:\WINDOWS\system32> Test-NetConnection 192.168.51.30 -Port 22
+AVERTISSEMENT : TCP connect to (192.168.51.30 : 22) failed
+SourceAddress          : 192.168.1.25
+TcpTestSucceeded       : False      <- SSH direct Nextcloud interdit
+
+PS C:\WINDOWS\system32> curl.exe -s http://192.168.1.27/ping
+OK - Reverse proxy SSIR G1          <- accès autorisé via le proxy
+
+PS C:\WINDOWS\system32> route delete 192.168.51.0
+ OK!
+
+# Navigateur : WordPress et Nextcloud toujours accessibles via http://192.168.1.27/...
+# client-ssir : ping deb.debian.org réussi (capture 20) -> le LAN sort toujours.

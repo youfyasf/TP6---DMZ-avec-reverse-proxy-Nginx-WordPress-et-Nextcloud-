@@ -1,0 +1,26 @@
+# Machine : nas-nc (192.168.51.30) - Étape 4
+# Configuration Apache et installation de Nextcloud derrière le reverse proxy
+
+ssir@nas-nc:/var/tmp$ sudo a2enconf nextcloud
+Enabling conf nextcloud.
+ssir@nas-nc:/var/tmp$ sudo a2enmod rewrite headers env dir mime
+Enabling module rewrite.
+Enabling module headers.
+Module env already enabled
+Module dir already enabled
+Module mime already enabled
+
+ssir@nas-nc:/var/www/html/nextcloud$ sudo -u www-data php occ maintenance:install --database=mysql ... --data-dir=/srv/nextcloud-data
+Nextcloud was successfully installed
+System config value trusted_domains => 1 set to string 192.168.51.30
+System config value trusted_domains => 2 set to string 192.168.1.27
+System config value trusted_proxies => 0 set to string 192.168.51.10
+System config value overwrite.cli.url set to string http://192.168.1.27/nextcloud
+ssir@nas-nc:/var/www/html/nextcloud$ sudo -u www-data php occ config:system:get trusted_domains
+localhost
+192.168.51.30
+192.168.1.27
+
+# Test depuis le routeur
+ssir@rt-ssir:~$ curl -s http://192.168.51.30/nextcloud/status.php
+{"installed":true,"maintenance":false,"needsDbUpgrade":false,"version":"35.0.4.3","versionstring":"35.0.4","edition":"","productname":"Nextcloud","extendedSupport":false}

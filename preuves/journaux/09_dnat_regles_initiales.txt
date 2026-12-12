@@ -1,0 +1,17 @@
+# Machine : rt-ssir - Étape 6
+# Règles après ajout du DNAT (politique FORWARD encore à ACCEPT, première version du DNAT)
+
+ssir@rt-ssir:~$ sudo iptables -t nat -L PREROUTING -n -v --line-numbers
+Chain PREROUTING (policy ACCEPT 47 packets, 3755 bytes)
+num   pkts bytes target     prot opt in     out     source               destination
+1       32  1700 DNAT       tcp  --  enp0s3 *       0.0.0.0/0            0.0.0.0/0            tcp dpt:80 to:192.168.51.10:80
+
+ssir@rt-ssir:~$ sudo iptables -L FORWARD -n -v --line-numbers
+Chain FORWARD (policy ACCEPT 0 packets, 0 bytes)
+num   pkts bytes target     prot opt in     out     source               destination
+1    34795   10M ACCEPT     all  --  br0    enp0s3  0.0.0.0/0            0.0.0.0/0            ctstate NEW,RELATED,ESTABLISHED
+2     148K  678M ACCEPT     all  --  enp0s3 br0     0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+3       32  1700 ACCEPT     tcp  --  enp0s3 br0     0.0.0.0/0            192.168.51.10        tcp dpt:80 ctstate NEW,ESTABLISHED
+4        0     0 ACCEPT     tcp  --  br0    enp0s3  192.168.51.10        0.0.0.0/0            tcp spt:80 ctstate ESTABLISHED
+
+# Remarque : ce DNAT ne restreint pas l'adresse de destination (corrigé à l'étape 7, voir journal 15).
